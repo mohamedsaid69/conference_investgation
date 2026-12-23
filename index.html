@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The case room</title>
+<meta name="description" content="Enter your code to open your case file.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060a12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='26' cy='26' r='18' fill='none' stroke='%23c79a45' stroke-width='7'/%3E%3Cpath d='M40 40l17 17' stroke='%238e1118' stroke-width='9' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="assets/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="door">
+
+<div id="wall" aria-hidden="true"></div>
+<div id="shade" aria-hidden="true"></div>
+<div id="torch" aria-hidden="true"></div>
+<canvas id="dust" aria-hidden="true"></canvas>
+
+<div class="tools">
+  <button type="button" id="leave" hidden>Leave the case</button>
+  <button type="button" id="sound" aria-pressed="false">Sound off</button>
+</div>
+
+<main>
+
+  <!-- 1. The lock -->
+  <section id="door" class="scene" aria-labelledby="door-title">
+    <h1 id="door-title">This case is locked</h1>
+    <p class="lead" id="door-help">Enter the six-character code the team sent you.</p>
+    <form id="lock" novalidate>
+      <div class="padlock">
+        <svg class="shackle" viewBox="0 0 300 190" aria-hidden="true">
+          <defs><linearGradient id="steel" x1="0" x2="1"><stop offset="0" stop-color="#4a5260"/><stop offset=".12" stop-color="#dfe5ec"/><stop offset=".2" stop-color="#7d8794"/><stop offset=".5" stop-color="#aeb7c2"/><stop offset=".82" stop-color="#6b7480"/><stop offset=".9" stop-color="#e8edf2"/><stop offset="1" stop-color="#3d4450"/></linearGradient></defs>
+          <path d="M34 190V118a116 100 0 0 1 232 0v72" fill="none" stroke="url(#steel)" stroke-width="34"/>
+        </svg>
+        <div class="body">
+          <div class="wheels" id="wheels" aria-hidden="true"></div>
+          <input id="code" name="code" type="text" maxlength="12" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Your six-character code" aria-describedby="door-help door-status">
+          <span class="rivet a"></span><span class="rivet b"></span><span class="rivet c"></span><span class="rivet d"></span>
+        </div>
+      </div>
+      <button class="main-button" type="submit" id="unlock">Unlock the file</button>
+      <p class="status" id="door-status" role="status"></p>
+    </form>
+  </section>
+
+  <!-- 2. Access granted -->
+  <section id="welcome" class="scene" hidden aria-labelledby="welcome-name">
+    <div class="folder">
+      <div class="page">
+        <p class="stamp" id="granted">Access granted</p>
+        <h1><span class="hello">Welcome, detective</span> <span class="name" id="welcome-name" dir="auto"></span></h1>
+        <p class="typed" id="brief"></p>
+        <button class="main-button" type="button" id="continue">Continue the investigation</button>
+      </div>
+      <div class="cover" aria-hidden="true"><span class="cover-title">Case file</span></div>
+    </div>
+  </section>
+
+  <!-- 3. The case: pay and send proof -->
+  <section id="case" class="scene" hidden aria-labelledby="case-title">
+    <h1 id="case-title"><span dir="auto" id="case-name"></span></h1>
+    <p class="lead" id="case-lead"></p>
+
+    <ol class="thread" id="thread">
+      <li>Identity</li>
+      <li>Payment proof</li>
+      <li>Team check</li>
+      <li>Access pass</li>
+    </ol>
+
+    <div class="desk" id="desk">
+      <article class="sheet" id="fee">
+        <h2>Access costs</h2>
+        <p class="price"><span id="price"></span> EGP</p>
+        <dl id="facts"></dl>
+        <h3>Where to send it</h3>
+        <ul id="methods"></ul>
+        <p id="pay-help"></p>
+        <a class="plain-link" id="ask" target="_blank" rel="noopener" hidden>Message the team</a>
+      </article>
+
+      <article class="bag" id="bag">
+        <div class="bag-top"><span>Evidence</span></div>
+        <div class="zip" aria-hidden="true"></div>
+        <div class="bag-body">
+          <h2 id="bag-title">Your payment proof</h2>
+          <p id="bag-text"></p>
+          <div class="note" id="note" hidden></div>
+          <label class="slot" id="slot" for="photo">
+            <span class="slot-empty"><b>Choose a photo</b><span>A screenshot of the transfer works best</span></span>
+            <span class="polaroid"><img id="preview" alt="The photo you chose"></span>
+          </label>
+          <input type="file" id="photo" accept="image/*">
+          <p class="stamp" id="received" hidden>Received</p>
+          <div class="bag-actions">
+            <button class="main-button" type="button" id="send" hidden>Submit payment proof</button>
+            <button class="second-button" type="button" id="refresh" hidden>Check for an update</button>
+            <button class="second-button" type="button" id="swap" hidden>Choose another photo</button>
+          </div>
+          <p class="status" id="bag-status" role="status"></p>
+        </div>
+      </article>
+    </div>
+
+    <div class="pass" id="pass" hidden>
+      <canvas id="pass-card" width="1080" height="1350" role="img"></canvas>
+      <button class="main-button" type="button" id="save-pass">Save your pass</button>
+    </div>
+  </section>
+
+  <!-- 4. Rejected / still pending -->
+  <section id="letter" class="scene" hidden aria-labelledby="letter-title">
+    <div class="sheet letter-sheet">
+      <h1 id="letter-title"></h1>
+      <div id="letter-body"></div>
+      <button class="second-button" type="button" id="close-letter">Close the file</button>
+    </div>
+  </section>
+
+</main>
+
+<p id="demo" hidden>Demo mode, nothing is saved. Try the codes <b>ACCEPT</b>, <b>REVIEW</b>, <b>PASSED</b>, <b>ONHOLD</b> and <b>REJECT</b>.</p>
+
+<noscript><p class="noscript">This page needs JavaScript to open your case file.</p></noscript>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
